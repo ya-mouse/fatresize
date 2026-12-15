@@ -466,6 +466,7 @@ int main(int argc, char **argv) {
   PedGeometry part_geom;
   PedGeometry new_geom;
   PedGeometry *old_geom;
+  PedGeometry *max_geom;
   PedConstraint *constraint;
   PedGeometry *range_start, *range_end;
 
@@ -608,6 +609,16 @@ int main(int argc, char **argv) {
     if (!constraint) {
       return 1;
     }
+
+    if (opts.pnum > 0) {
+      printd(3, "ped_disk_get_max_partition_geometry()\n");
+      max_geom = ped_disk_get_max_partition_geometry(disk, part, constraint);
+      if (!max_geom) {
+        return 1;
+      }
+      constraint->max_size = max_geom->end - part_geom.start + 1;
+      ped_geometry_destroy(max_geom);
+    }
   }
   if (opts.info) {
     printf("FAT: %s\n", fs->type->name);
@@ -630,7 +641,7 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  end = part_geom.start + opts.size / dev->sector_size;
+  end = part_geom.start + opts.size / dev->sector_size - 1;
   printd(3, "ped_unit_parse(%llu)\n", end);
   old_str = ped_unit_format_custom(dev, part_geom.end, PED_UNIT_SECTOR);
   def_str = ped_unit_format_custom(dev, end, PED_UNIT_SECTOR);
