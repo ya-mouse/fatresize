@@ -466,6 +466,7 @@ int main(int argc, char **argv) {
   PedGeometry part_geom;
   PedGeometry new_geom;
   PedGeometry *old_geom;
+  PedGeometry *max_geom;
   PedConstraint *constraint;
   PedGeometry *range_start, *range_end;
 
@@ -607,6 +608,16 @@ int main(int argc, char **argv) {
     constraint = ped_file_system_get_resize_constraint(fs);
     if (!constraint) {
       return 1;
+    }
+
+    if (opts.pnum > 0) {
+      printd(3, "ped_disk_get_max_partition_geometry()\n");
+      max_geom = ped_disk_get_max_partition_geometry(disk, part, constraint);
+      if (!max_geom) {
+        return 1;
+      }
+      constraint->max_size = max_geom->end - part_geom.start + 1;
+      ped_geometry_destroy(max_geom);
     }
   }
   if (opts.info) {
